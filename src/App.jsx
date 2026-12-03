@@ -1,38 +1,63 @@
-import { useEffect, useRef, useState } from 'react';
-import { Subject, catchError, filter, map, of, switchMap, tap } from 'rxjs';
-import { getWeather$ } from './api/weatherApi';
-import { formatTemp, getTheme } from './utils/weather';
-import SearchBar from './components/SearchBar';
-import RecentSearches from './components/RecentSearches';
-import UnitToggle from './components/UnitToggle';
-import CurrentWeather from './components/CurrentWeather';
-import WeatherDetails from './components/WeatherDetails';
-import LocationInfo from './components/LocationInfo';
+import { useEffect, useRef, useState } from "react";
+import { Subject, catchError, filter, map, of, switchMap, tap } from "rxjs";
+import { getWeather$ } from "./api/weatherApi";
+import { formatTemp, getSky } from "./utils/weather";
+import SearchBar from "./components/SearchBar";
+import RecentSearches from "./components/RecentSearches";
+import UnitToggle from "./components/UnitToggle";
+import CurrentWeather from "./components/CurrentWeather";
+import WeatherDetails from "./components/WeatherDetails";
+import SunProgress from "./components/SunProgress";
+import LocationInfo from "./components/LocationInfo";
+import WeatherEffects from "./components/WeatherEffects";
 
-const DEFAULT_CITY = 'Toronto';
-const STORAGE_KEY = 'labtest2-recent';
+const DEFAULT_HOME = "Toronto,CA";
+const RECENT_KEY = "labtest2-recent";
+const HOME_KEY = "personal-weather-home";
+const UNIT_KEY = "personal-weather-unit";
 
-// Reads saved recent searches; storage can fail in private windows, so fall back to an empty list
-const loadRecent = () => {
+// Reads a saved value; storage can fail in private windows, so fall back to a default
+const loadSaved = (key, fallback) => {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(saved) ? saved : [];
+    const saved = JSON.parse(localStorage.getItem(key));
+    return saved ?? fallback;
   } catch {
-    return [];
+    return fallback;
   }
 };
+
+const save = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // storage is optional, the app still works without it
+  }
+};
+
+const loadRecent = () => {
+  const saved = loadSaved(RECENT_KEY, []);
+  return Array.isArray(saved) ? saved : [];
+};
+
+const loadHome = () => {
+  const saved = loadSaved(HOME_KEY, DEFAULT_HOME);
+  return typeof saved === "string" ? saved : DEFAULT_HOME;
+};
+
+const loadUnit = () => (loadSaved(UNIT_KEY, "C") === "F" ? "F" : "C");
 
 function App() {
   const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [unit, setUnit] = useState('C');
+  const [error, setError] = useState("");
+  const [unit, setUnit] = useState(loadUnit);
   const [recent, setRecent] = useState(loadRecent);
+  const [home, setHome] = useState(loadHome);
 
   const searchRef = useRef(null); // holds the RxJS Subject
   const inputRef = useRef(null); // lets us focus the search box
 
-  // Sets up the RxJS search stream once, then loads the default city
+  // Sets up the RxJS search stream once, then loads your home city
   useEffect(() => {
     const search$ = new Subject();
     searchRef.current = search$;
@@ -43,7 +68,7 @@ function App() {
         filter((city) => city.length > 0),
         tap(() => {
           setLoading(true);
-          setError('');
+          setError("");
         }),
         // switchMap drops the older request when a newer search comes in
         switchMap((city) =>
@@ -62,70 +87,96 @@ function App() {
         const query = `${result.data.name},${result.data.sys.country}`;
         setWeather(result.data);
         setRecent((prev) =>
-          [query, ...prev.filter((city) => city.toLowerCase() !== query.toLowerCase())].slice(0, 5),
+          [
+            query,
+            ...prev.filter(
+              (city) => city.toLowerCase() !== query.toLowerCase(),
+            ),
+          ].slice(0, 5),
         );
       });
 
-    search$.next(DEFAULT_CITY);
+    search$.next(loadHome());
     inputRef.current?.focus();
 
     return () => subscription.unsubscribe();
   }, []);
 
-  // Saves recent searches whenever they change
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(recent));
-    } catch {
-      // storage is optional, the app still works without it
-    }
-  }, [recent]);
+  // Remembers recent searches, home city and unit between visits
+  useEffect(() => save(RECENT_KEY, recent), [recent]);
+  useEffect(() => save(HOME_KEY, home), [home]);
+  useEffect(() => save(UNIT_KEY, unit), [unit]);
 
   // Shows the city and temperature in the browser tab
   useEffect(() => {
     document.title = weather
-      ? `${weather.name} ${formatTemp(weather.main.temp, unit)} | Weather Now`
-      : 'Weather Now';
+      ? `${weather.name} ${formatTemp(weather.main.temp, unit)} | Personal Weather`
+      : "Personal Weather";
   }, [weather, unit]);
 
   const handleSearch = (city) => {
-    if (city.trim() === '') {
-      setError('Type a city name first.');
+    if (city.trim() === "") {
+      setError("Type a city name first.");
       inputRef.current?.focus();
       return;
     }
     searchRef.current?.next(city);
   };
 
-  const themeClass = weather
-    ? getTheme(weather.weather[0].id, weather.weather[0].icon)
-    : 'theme-clouds';
+  const currentCity = weather ? `${weather.name},${weather.sys.country}` : "";
+  const isHome = currentCity.toLowerCase() === home.toLowerCase();
+
+  const sky = weather
+    ? getSky(weather.weather[0].id, weather.weather[0].icon)
+    : { group: "clouds", night: false };
 
   return (
-    <div className={`app ${themeClass}`}>
+    <div className={`app theme-${sky.group}${sky.night ? " is-night" : ""}`}>
+      <WeatherEffects group={sky.group} night={sky.night} />
+
       <main className="container">
         <header className="top">
           <h1 className="brand">
-            Weather <span>Now</span>
+            Personal <span>Weather</span>
           </h1>
           <UnitToggle unit={unit} onChange={setUnit} />
         </header>
 
-        <SearchBar onSearch={handleSearch} loading={loading} inputRef={inputRef} />
-        <RecentSearches cities={recent} onSelect={handleSearch} onClear={() => setRecent([])} />
+        <SearchBar
+          onSearch={handleSearch}
+          loading={loading}
+          inputRef={inputRef}
+        />
+        <RecentSearches
+          cities={recent}
+          onSelect={handleSearch}
+          onClear={() => setRecent([])}
+        />
 
         {error && (
           <p className="message error" role="alert">
             {error}
           </p>
         )}
-        {loading && weather === null && <p className="message">Loading weather...</p>}
+        {loading && weather === null && (
+          <p className="message">Loading weather...</p>
+        )}
 
         {weather && (
-          <div className={`layout${loading ? ' is-loading' : ''}`}>
-            <CurrentWeather weather={weather} unit={unit} />
+          // key makes the cards fade in again for every new result
+          <div
+            key={`${weather.id}-${weather.dt}`}
+            className={`layout${loading ? " is-loading" : ""}`}
+          >
+            <CurrentWeather
+              weather={weather}
+              unit={unit}
+              isHome={isHome}
+              onSetHome={() => setHome(currentCity)}
+            />
             <div className="side">
               <WeatherDetails weather={weather} unit={unit} />
+              <SunProgress weather={weather} />
               <LocationInfo weather={weather} />
             </div>
           </div>
@@ -133,10 +184,10 @@ function App() {
       </main>
 
       <footer className="footer">
-        Data from{' '}
+        Data from{" "}
         <a href="https://openweathermap.org" target="_blank" rel="noreferrer">
           OpenWeatherMap
-        </a>{' '}
+        </a>{" "}
         · Ramtin Loghmani (101595929) · COMP 3123 Lab Test 2
       </footer>
     </div>

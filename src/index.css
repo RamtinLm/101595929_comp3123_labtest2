@@ -1,5 +1,5 @@
 :root {
-  font-family: 'Poppins', system-ui, sans-serif;
+  font-family: "Poppins", system-ui, sans-serif;
   color: #f5f7fb;
   --panel: rgba(15, 23, 42, 0.38);
   --border: rgba(255, 255, 255, 0.22);
@@ -22,16 +22,35 @@
   transition: background 0.6s ease;
 }
 
-.theme-clear { --bg: linear-gradient(160deg, #4facfe 0%, #00c6fb 45%, #ffd57e 100%); --accent: #ffd166; }
-.theme-clouds { --bg: linear-gradient(160deg, #5b6b86 0%, #8e9bb3 55%, #c9d2e0 100%); --accent: #dbe4ff; }
-.theme-rain { --bg: linear-gradient(160deg, #3a6073 0%, #1f3240 60%, #16222a 100%); --accent: #7dd3fc; }
-.theme-storm { --bg: linear-gradient(160deg, #232526 0%, #414345 50%, #5b4a8b 100%); --accent: #c4b5fd; }
-.theme-snow { --bg: linear-gradient(160deg, #6f86a6 0%, #9fb3cc 55%, #cbd7e6 100%); --accent: #ffffff; }
-.theme-mist { --bg: linear-gradient(160deg, #66737f 0%, #8d9aa5 55%, #b7c2c9 100%); --accent: #f1f5f9; }
+.theme-clear {
+  --bg: linear-gradient(160deg, #4facfe 0%, #00c6fb 45%, #ffd57e 100%);
+  --accent: #ffd166;
+}
+.theme-clouds {
+  --bg: linear-gradient(160deg, #5b6b86 0%, #8e9bb3 55%, #c9d2e0 100%);
+  --accent: #dbe4ff;
+}
+.theme-rain {
+  --bg: linear-gradient(160deg, #3a6073 0%, #1f3240 60%, #16222a 100%);
+  --accent: #7dd3fc;
+}
+.theme-storm {
+  --bg: linear-gradient(160deg, #232526 0%, #414345 50%, #5b4a8b 100%);
+  --accent: #c4b5fd;
+}
+.theme-snow {
+  --bg: linear-gradient(160deg, #6f86a6 0%, #9fb3cc 55%, #cbd7e6 100%);
+  --accent: #ffffff;
+}
+.theme-mist {
+  --bg: linear-gradient(160deg, #66737f 0%, #8d9aa5 55%, #b7c2c9 100%);
+  --accent: #f1f5f9;
+}
 
 /* Night: same theme colour with a dark layer on top */
 .app.is-night {
-  background: linear-gradient(rgba(6, 10, 28, 0.55), rgba(6, 10, 28, 0.75)), var(--bg);
+  background:
+    linear-gradient(rgba(6, 10, 28, 0.55), rgba(6, 10, 28, 0.75)), var(--bg);
 }
 
 .container {
@@ -357,5 +376,251 @@
 
   .hero-temp {
     font-size: 3.2rem;
+  }
+}
+
+/* Cards fade in for every new result */
+.layout {
+  animation: rise 0.5s ease;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Personal touches on the main card */
+.hero-greeting {
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.hero-tip {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.9rem;
+}
+
+.home-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.home-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.home-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  cursor: default;
+}
+
+/* Daylight bar */
+.sun {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--panel);
+  backdrop-filter: blur(12px);
+}
+
+.sun-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.sun-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.sun-track {
+  position: relative;
+  height: 8px;
+  margin: 8px 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.sun-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f9a03f, var(--accent));
+}
+
+.sun-dot {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+  transform: translate(-50%, -50%);
+}
+
+.sun-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.sun-times span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Animated weather layer behind the cards (clicks go straight through it) */
+.effects {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.container,
+.footer {
+  position: relative;
+  z-index: 1;
+}
+
+.drop {
+  position: absolute;
+  top: -80px;
+  width: 2px;
+  height: 70px;
+  background: linear-gradient(transparent, rgba(255, 255, 255, 0.55));
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(120vh);
+  }
+}
+
+.flake {
+  position: absolute;
+  top: -20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  animation: snowfall linear infinite;
+}
+
+@keyframes snowfall {
+  to {
+    transform: translate(40px, 110vh);
+  }
+}
+
+.flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  animation: flash 7s infinite;
+}
+
+@keyframes flash {
+  0%,
+  92%,
+  96%,
+  100% {
+    opacity: 0;
+  }
+  94% {
+    opacity: 0.25;
+  }
+}
+
+.sun-glow,
+.moon-glow {
+  position: absolute;
+  border-radius: 50%;
+  animation: pulse 6s ease-in-out infinite;
+}
+
+.sun-glow {
+  top: -160px;
+  right: -160px;
+  width: 460px;
+  height: 460px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 221, 120, 0.8),
+    rgba(255, 221, 120, 0) 70%
+  );
+}
+
+.moon-glow {
+  top: 40px;
+  right: 60px;
+  width: 180px;
+  height: 180px;
+  background: radial-gradient(
+    circle,
+    rgba(226, 232, 240, 0.55),
+    rgba(226, 232, 240, 0) 70%
+  );
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.8;
+    transform: scale(1.08);
+  }
+}
+
+.cloud {
+  position: absolute;
+  left: -40%;
+  width: 360px;
+  height: 100px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  filter: blur(10px);
+  animation: drift linear infinite;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(180vw);
+  }
+}
+
+/* Respect people who turn off motion in their system settings */
+@media (prefers-reduced-motion: reduce) {
+  .effects {
+    display: none;
+  }
+
+  .layout {
+    animation: none;
   }
 }
