@@ -1,4 +1,4 @@
-const UNITS = ['C', 'F'];
+const UNITS = ["C", "F"];
 
 // Switches between Celsius and Fahrenheit without calling the API again
 function UnitToggle({ unit, onChange }) {
@@ -8,7 +8,7 @@ function UnitToggle({ unit, onChange }) {
         <button
           key={option}
           type="button"
-          className={option === unit ? 'active' : ''}
+          className={option === unit ? "active" : ""}
           aria-pressed={option === unit}
           onClick={() => onChange(option)}
         >

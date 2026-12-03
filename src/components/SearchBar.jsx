@@ -1,14 +1,14 @@
-import { useState } from 'react';
-import { FiSearch } from 'react-icons/fi';
+import { useState } from "react";
+import { FiSearch } from "react-icons/fi";
 
 // Controlled input; the parent (App) decides what happens with the city
 function SearchBar({ onSearch, loading, inputRef }) {
-  const [city, setCity] = useState('');
+  const [city, setCity] = useState("");
 
   const handleSubmit = (event) => {
     event.preventDefault();
     onSearch(city);
-    setCity('');
+    setCity("");
   };
 
   return (
@@ -23,7 +23,7 @@ function SearchBar({ onSearch, loading, inputRef }) {
         aria-label="City name"
       />
       <button type="submit" disabled={loading}>
-        {loading ? 'Loading...' : 'Search'}
+        {loading ? "Loading..." : "Search"}
       </button>
     </form>
   );

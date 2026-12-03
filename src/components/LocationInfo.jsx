@@ -1,4 +1,4 @@
-import { cityTime, formatOffset } from '../utils/weather';
+import { cityTime, formatOffset } from "../utils/weather";
 
 // The rest of the response: location, condition code, time zone and data source
 function LocationInfo({ weather }) {
@@ -6,14 +6,23 @@ function LocationInfo({ weather }) {
   const condition = weather.weather[0];
 
   const rows = [
-    ['Condition', `${condition.main} (code ${condition.id}, icon ${condition.icon})`],
-    ['Coordinates', `${coord.lat}, ${coord.lon}`],
-    ['Country', sys.country],
-    ['Time zone', formatOffset(timezone)],
-    ['Last updated', `${cityTime(dt, timezone, { dateStyle: 'medium', timeStyle: 'short' })} local`],
-    ['City ID', id],
-    ['Data source', sys.id === undefined ? base : `${base} (station ${sys.id})`],
-    ['Response code', cod],
+    [
+      "Condition",
+      `${condition.main} (code ${condition.id}, icon ${condition.icon})`,
+    ],
+    ["Coordinates", `${coord.lat}, ${coord.lon}`],
+    ["Country", sys.country],
+    ["Time zone", formatOffset(timezone)],
+    [
+      "Last updated",
+      `${cityTime(dt, timezone, { dateStyle: "medium", timeStyle: "short" })} local`,
+    ],
+    ["City ID", id],
+    [
+      "Data source",
+      sys.id === undefined ? base : `${base} (station ${sys.id})`,
+    ],
+    ["Response code", cod],
   ];
 
   return (

@@ -6,8 +6,13 @@ function RecentSearches({ cities, onSelect, onClear }) {
     <div className="recent">
       <span className="recent-label">Recent</span>
       {cities.map((city) => (
-        <button key={city} type="button" className="chip" onClick={() => onSelect(city)}>
-          {city.replace(',', ', ')}
+        <button
+          key={city}
+          type="button"
+          className="chip"
+          onClick={() => onSelect(city)}
+        >
+          {city.replace(",", ", ")}
         </button>
       ))}
       <button type="button" className="chip chip-clear" onClick={onClear}>
