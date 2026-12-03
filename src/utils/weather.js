@@ -88,8 +88,11 @@ export const getTip = (weather) => {
   return "Nice enough out there. Enjoy your day.";
 };
 
-export const formatDuration = (minutes) =>
-  `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+// Shows "12m" under an hour, otherwise "2h 5m"
+export const formatDuration = (minutes) => {
+  const hours = Math.floor(minutes / 60);
+  return hours === 0 ? `${minutes}m` : `${hours}h ${minutes % 60}m`;
+};
 
 // Where the sun is between sunrise and sunset (0 to 100%), plus a short label
 export const getDaylight = ({ dt, sys }) => {

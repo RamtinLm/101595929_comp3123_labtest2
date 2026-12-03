@@ -1,4 +1,5 @@
 import { FiHome, FiMapPin } from "react-icons/fi";
+import { MdLightbulbOutline } from "react-icons/md";
 import {
   cityTime,
   formatClock,
@@ -39,7 +40,13 @@ function CurrentWeather({ weather, unit, isHome, onSetHome }) {
       />
       <p className="hero-temp">{formatTemp(main.temp, unit)}</p>
       <p className="hero-desc">{condition.description}</p>
-      <p className="hero-tip">{getTip(weather)}</p>
+      <div className="hero-tip">
+        <MdLightbulbOutline className="hero-tip-icon" aria-hidden="true" />
+        <div>
+          <p className="hero-tip-label">Tip for today</p>
+          <p className="hero-tip-text">{getTip(weather)}</p>
+        </div>
+      </div>
       <p className="hero-range">
         High {formatTemp(main.temp_max, unit)} · Low{" "}
         {formatTemp(main.temp_min, unit)}
